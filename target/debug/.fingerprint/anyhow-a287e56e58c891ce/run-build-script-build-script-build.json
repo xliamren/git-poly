@@ -1,0 +1,1 @@
+{"rustc":5580196361481963886,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[12478428894219133322,"build_script_build",false,15115819081773537970]],"local":[{"RerunIfChanged":{"output":"debug/build/anyhow-a287e56e58c891ce/output","paths":["src/nightly.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
