@@ -2,6 +2,24 @@ use anyhow::Result;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Check if a directory is a git repository (handles both .git dir and .git file)
+fn is_git_repo(path: &Path) -> bool {
+    // Check for .git directory
+    if path.join(".git").is_dir() {
+        return true;
+    }
+    
+    // Check for .git file (submodule case)
+    let git_file = path.join(".git");
+    if git_file.is_file() {
+        if let Ok(content) = std::fs::read_to_string(&git_file) {
+            return content.starts_with("gitdir:");
+        }
+    }
+    
+    false
+}
+
 #[derive(Debug, Clone)]
 pub struct Repo {
     pub name: String,
@@ -148,7 +166,7 @@ pub fn discover_repos() -> Result<Vec<Repo>> {
                     .trim();
                 
                 let path = root.join(path_str);
-                if path.exists() && path.join(".git").exists() {
+                if path.exists() && is_git_repo(&path) {
                     let name = path.file_name()
                         .and_then(|n| n.to_str())
                         .unwrap_or(path_str);
@@ -176,7 +194,7 @@ pub fn discover_repos() -> Result<Vec<Repo>> {
         ];
         
         for (name, path) in hardcoded {
-            if path.exists() && path.join(".git").exists() {
+            if path.exists() && is_git_repo(&path) {
                 // Check not already added
                 if !repos.iter().any(|r| r.path == path) {
                     repos.push(Repo::new(name, path, false));
